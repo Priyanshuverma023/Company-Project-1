@@ -204,7 +204,7 @@ function checkReminders() {
     const reminderMs = apt.reminder * 60 * 1000;
     const reminderTime = appointmentMs - reminderMs;
 
-    if (nowMs >= reminderTime && nowMs < appointmentMs) {
+    if (nowMs >= reminderTime && nowMs < appointmentMs && nowMs - reminderTime < 60000) {
       sendNotification(apt);
       apt.notified = true;
       localStorage.setItem(STORAGE_KEY, JSON.stringify(appointments));
