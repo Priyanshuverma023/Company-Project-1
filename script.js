@@ -6,6 +6,7 @@ document.addEventListener('DOMContentLoaded', () => {
   loadAppointments();
   setupForm();
   setupNotificationToggle();
+  setupSoundToggle();
   checkReminders();
   setInterval(checkReminders, 30000);
 });
@@ -170,6 +171,24 @@ function requestNotificationPermission() {
   }
 }
 
+function setupSoundToggle() {
+  const toggle = document.getElementById('soundToggleForm');
+  if (!toggle) return;
+
+  const soundEnabled = localStorage.getItem('soundEnabled') === 'true';
+  toggle.checked = soundEnabled;
+
+  toggle.addEventListener('change', () => {
+    const newState = toggle.checked;
+    localStorage.setItem('soundEnabled', newState.toString());
+    if (newState) {
+      showToast('✓ Sound enabled!', 'success');
+    } else {
+      showToast('✓ Sound disabled!', 'info');
+    }
+  });
+}
+
 
 function checkReminders() {
   if (Notification.permission !== 'granted') return;
@@ -205,6 +224,14 @@ function sendNotification(apt) {
   };
 
   new Notification(title, options);
+
+  // Play bell sound if enabled
+  const soundEnabled = localStorage.getItem('soundEnabled') === 'true';
+  if (soundEnabled) {
+    const audio = new Audio('bellSound/u_7xr5ffk4oq-opening-bell-421471.mp3');
+    audio.play().catch(err => console.log('Audio play failed:', err));
+  }
+
   showToast(`Reminder sent: ${apt.doctor}`, 'success');
 }
 
