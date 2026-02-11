@@ -14,7 +14,7 @@ document.addEventListener('DOMContentLoaded', () => {
   setupNotificationToggle();
   setupSoundToggle();
   checkReminders();
-  setInterval(checkReminders, 30000);
+  setInterval(checkReminders, 5000);
 });
  
 function setupForm() {
@@ -25,6 +25,10 @@ function setupForm() {
     e.preventDefault();
     addAppointment();
   });
+}
+
+function checkForDuplicates(doctor,date,time) {
+  return appointments.some(apt => apt.doctor.toLowerCase().trim() === doctor.toLowerCase().trim() && apt.date === date && apt.time === time);
 }
  
 function addAppointment() {
@@ -212,6 +216,15 @@ function saveEdit(id) {
     showToast('Please fill all required fields!','error');
     return;
   }
+
+  const currentAppt = appointments.find(apt => apt.id === id);
+  const isDuplicate = appointments.some(apt => apt.id !== id && apt.doctor.toLowerCase().trim() === doctor.toLowerCase().trim() && apt.date === date && apt.time === time);
+
+  if(isDuplicate) {
+    showToast('Another appointment with same doctor, date & time already exist!','error');
+    return;
+  }
+
 const appointmentIndex = appointments.findIndex(apt => apt.id === id);
 if(appointmentIndex !== -1) {
   appointments[appointmentIndex] = {
@@ -317,16 +330,16 @@ function checkReminders() {
   const nowMs = now.getTime();
  
   appointments.forEach(apt => {
-    if (apt.notified) return;
+    if (apt.notified) return; //critical 
  
     const appointmentDateTime = new Date(`${apt.date}T${apt.time}`);
     const appointmentMs = appointmentDateTime.getTime();
     const reminderMs = apt.reminder * 60 * 1000;
     const reminderTime = appointmentMs - reminderMs;
  
-    if (nowMs >= reminderTime && nowMs < appointmentMs && nowMs - reminderTime < 60000) {
+    if (nowMs >= reminderTime && nowMs < appointmentMs && nowMs - reminderTime < 90000) {
       sendNotification(apt);
-      apt.notified = true;
+      apt.notified = true; //critical
       localStorage.setItem(STORAGE_KEY, JSON.stringify(appointments));
     }
   });
@@ -339,7 +352,7 @@ if (!navigator.serviceWorker) return;
   const title = `Doctor Appointment - ${apt.doctor}`;
   const options = {
     body: `Appointment at ${apt.time} on ${apt.date}`,
-    tag: 'apt-' + apt.id,
+    tag: 'apt-' + apt.id, //imp
     requireInteraction: true
   };
 
