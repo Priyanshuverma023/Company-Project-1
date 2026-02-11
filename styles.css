@@ -755,3 +755,154 @@ input:checked + .slider:before {
       align-items: flex-start;
   }
 }
+
+.appointment-buttons{
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.btn-edit {
+   flex-shrink: 0;
+  background: rgba(59, 130, 246, 0.1);  
+  border: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #3b82f6;  /* Blue color */
+  transition: var(--transition);
+  padding: 0;
+}
+.btn-edit:hover {
+  background: rgba(59, 130, 246, 0.2);
+  transform: scale(1.1); 
+}
+
+.btn-save {
+   background: rgba(74, 222, 128, 0.1);  /* Light green background */
+  color: #22c55e;  /* Green text */
+  font-weight: 700;
+  flex: 1;  /* Take up available space */
+  width: auto;
+  padding: 12px 24px;
+  border-radius: 8px;
+  font-size: var(--fs-12-16);
+  border: none;
+  cursor: pointer;
+  transition: var(--transition);
+}
+
+.btn-save:hover {
+  background: rgba(74, 222, 128, 0.1);
+  transform: translateY(-2px);
+}
+
+.btn-cancel {
+  background: rgba(239, 68, 68, 0.1);  /* Light red background */
+  color: #ef4444;  /* Red text */
+  font-weight: 700;
+  flex: 1;  /* Take up available space */
+  width: auto;
+  padding: 12px 24px;
+  border-radius: 8px;
+  font-size: var(--fs-12-16);
+  border: none;
+  cursor: pointer;
+  transition: var(--transition);
+}
+
+.btn-cancel:hover {
+   background: rgba(239, 68, 68, 0.2);  /* Darker red on hover */
+  transform: translateY(-2px); 
+}
+
+-appointment-card.edit-mode {
+  flex-direction: column;
+  background: var(--primary-bg);
+  border: 2px solid var(--secondary-bg);
+}
+
+.edit-form-grid{
+  display: grid;
+  grid-template-columns: repeat(2,1fr);
+  gap: 16px;
+  margin-bottom: 20px;
+  background: var(--white);
+  padding: 20px;
+  border-radius: 12px;
+}
+
+.edit-form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.edit-form-group label {
+  font-size: var(--fs-10-16);
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.edit-form-group input,
+.edit-form-group select,
+.edit-form-group textarea {
+   padding: 10px 12px;
+  border: 2px solid #e5e5e5;
+  border-radius: 8px;
+  font-size: var(--fs-10-16);
+  font-family: inherit;
+  background: var(--white);
+  color: var(--text-primary);
+  transition: var(--transition);
+}
+
+.edit-form-group input:focus,
+.edit-form-group select:focus,
+.edit-form-group textarea:focus {
+  outline: none;
+  border-color: var(--secondary-bg);
+  box-shadow: 0 0 0 3px rgba(255, 198, 47 , 0.1);
+}
+
+.edit-form-group.full-width {
+  grid-column: 1 / -1;
+}
+
+.edit-form-group textarea {
+  resize: vertical;
+  min-height: 80px;
+}
+
+.edit-buttons {
+  display: flex;
+  gap: 12px;
+  width: 100%;
+}
+
+@media (max-width: 968px) {
+  /* Make edit form single column on tablets */
+  .edit-form-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 768px) {
+  /* Stack edit buttons vertically on mobile */
+  .edit-buttons {
+    flex-direction: column;
+  }
+
+  .btn-save,
+  .btn-cancel {
+    width: 100%;  /* Full width buttons */
+  }
+}
+
+@media (max-width: 640px) {
+
+}
