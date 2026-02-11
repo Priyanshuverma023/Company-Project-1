@@ -207,7 +207,7 @@ function startEdit(id) {
 function saveEdit(id) {
   const doctor = document.getElementById(`edit-doctor-${id}`).value.trim();
   const specialty = document.getElementById(`edit-specialty-${id}`).value.trim();
-  const date = document.getElementById(`edit-specialty-${id}`).value;
+  const date = document.getElementById(`edit-date-${id}`).value;
   const time = document.getElementById(`edit-time-${id}`).value;
   const reminder = document.getElementById(`edit-reminder-${id}`).value;
   const notes = document.getElementById(`edit-notes-${id}`).value.trim();
@@ -227,6 +227,24 @@ function saveEdit(id) {
 
 const appointmentIndex = appointments.findIndex(apt => apt.id === id);
 if(appointmentIndex !== -1) {
+  const originalApt = appointments[appointmentIndex];
+  
+  const dateChanged = originalApt.date !== date;
+  const timeChanged = originalApt.time !== time;
+  const reminderChanged = originalApt.reminder !== parseInt(reminder);
+
+  const shouldResetNotified = dateChanged || timeChanged || reminderChanged;
+
+  console.log('Edit Debug:', {
+    dateChanged,
+    timeChanged,
+    reminderChanged,
+    shouldResetNotified,
+    oldNotified: originalApt.notified,
+    newNotified: shouldResetNotified? false : originalApt.notified
+  });
+  
+
   appointments[appointmentIndex] = {
     ...appointments[appointmentIndex],
     doctor,
@@ -235,7 +253,7 @@ if(appointmentIndex !== -1) {
     time,
     reminder: parseInt(reminder),
     notes,
-    notified: false
+    notified: shouldResetNotified ? false : originalApt.notified
   };
   localStorage.setItem(STORAGE_KEY,JSON.stringify(appointments));
   editingId = null;
@@ -329,20 +347,40 @@ function checkReminders() {
   const now = new Date();
   const nowMs = now.getTime();
  
-  appointments.forEach(apt => {
-    if (apt.notified) return; //critical 
+  appointments.forEach((apt, index) => {
+    if (apt.notified) {
+      console.log(`Skipping ${apt.doctor} - already notified`)
+      return;
+    }; //critical 
  
     const appointmentDateTime = new Date(`${apt.date}T${apt.time}`);
     const appointmentMs = appointmentDateTime.getTime();
     const reminderMs = apt.reminder * 60 * 1000;
     const reminderTime = appointmentMs - reminderMs;
+
+    const timeUntilReminder = reminderTime - nowMs;
+    const timeUntilAppointment = appointmentMs - nowMs;
+
+    console.log(`Checking ${apt.doctor}:`, {
+      notified: apt.notified,
+      timeUntilReminder: Math.round(timeUntilReminder / 1000) + 's',
+       timeUntilAppointment: Math.round(timeUntilAppointment / 1000) + 's',
+      shouldNotify: nowMs >= reminderTime && nowMs < appointmentMs
+    });
+    
  
     if (nowMs >= reminderTime && nowMs < appointmentMs && nowMs - reminderTime < 90000) {
+      console.log(`Sending notification for ${apt.doctor}`);
       sendNotification(apt);
-      apt.notified = true; //critical
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(appointments));
+      appointments[index].notified = true; //critical
+     updated = true
     }
   });
+
+  if(updated) {
+     localStorage.setItem(STORAGE_KEY, JSON.stringify(appointments));
+    console.log(' Updated appointments in localStorage'); 
+  }
   console.log('Checking reminders...',new Date());
 }
  
